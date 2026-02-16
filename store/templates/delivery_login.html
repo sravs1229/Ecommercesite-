@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Login</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #004d40, #1de9b6);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(18px);
+            padding: 40px 30px;
+            border-radius: 22px;
+            width: 380px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .35);
+            text-align: center;
+        }
+
+        /* Profile icon */
+        .profile {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #ffffff;
+        }
+
+        .box h2 {
+            color: #fff;
+            margin-bottom: 22px;
+        }
+
+        /* Label */
+        .field-label {
+            color: #ffffff;
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: block;
+            text-align: left;
+        }
+
+        /* Input group */
+        .input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .input-group i {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: 2px solid #1de9b6;
+            background: #ffffff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #1de9b6;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #14cba8;
+        }
+
+        .links {
+            text-align: right;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .home {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .home a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .home a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <!-- Profile -->
+    <div class="profile">
+        <i class="fa fa-truck"></i>
+    </div>
+
+    <h2>Delivery Login</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Email -->
+        <label class="field-label">Email</label>
+        <div class="input-group">
+            <i class="fa fa-envelope"></i>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <!-- Password -->
+        <label class="field-label">Password</label>
+        <div class="input-group">
+            <i class="fa fa-lock"></i>
+            <input type="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <!-- Forgot password -->
+    <div class="links">
+        <a href="{% url 'forgot-password' %}">
+            <i class="fa fa-key"></i> Forgot Password?
+        </a>
+    </div>
+
+    <!-- Back -->
+    <div class="home">
+        <a href="{% url 'landing' %}">
+            <i class="fa fa-arrow-left"></i> Back to Landing Page
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

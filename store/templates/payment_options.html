@@ -1,0 +1,681 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Secure Checkout{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+.checkout-wrapper {
+    background: #f5f7fa;
+    padding: 40px;
+    border-radius: 12px;
+}
+
+.card-box {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+.payment-option {
+    border: 2px solid #e0e0e0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.payment-option:hover {
+    border-color: #28a745;
+    background: #f0fff4;
+}
+
+.payment-option.selected {
+    border-color: #28a745;
+    background: #e9fcef;
+}
+
+.sub-upi-options {
+    display: none;
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+.sub-upi-options label {
+    display: block;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.sub-emi-options {
+    display: none;
+    margin-left: 20px;
+    margin-top: 15px;
+    background: #f0f9ff;
+    padding: 15px;
+    border-radius: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.emi-bank-group {
+    margin-bottom: 15px;
+}
+
+.emi-bank-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+    font-size: 13px;
+}
+
+.emi-tenor-option {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.emi-tenor-option:hover {
+    border-color: #007bff;
+    background: #f8f9ff;
+}
+
+.emi-tenor-option label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+    font-size: 12px;
+    gap: 8px;
+}
+
+.emi-tenor-option input[type="radio"] {
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.emi-details {
+    font-size: 11px;
+    color: #666;
+    flex-shrink: 0;
+}
+
+.emi-discount {
+    background: #fff3cd;
+    color: #856404;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 10px;
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+}
+
+.address-box {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.success-animation {
+    display: none;
+    text-align: center;
+    padding: 60px;
+}
+
+.success-animation i {
+    font-size: 70px;
+    color: #28a745;
+    animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+</style>
+
+<!-- CSRF Token for AJAX requests -->
+{% csrf_token %}
+
+<div class="container my-5 checkout-wrapper">
+
+    <div class="row" id="checkout-section">
+
+        <!-- LEFT SIDE -->
+        <div class="col-md-5">
+
+            <div class="card-box">
+                <h5>📦 Delivery Address</h5>
+
+                <div class="address-box">
+                    <strong>{{ customer.first_name }} {{ customer.last_name }}</strong><br>
+                    {{ customer.address|default:"No address added" }}<br>
+                    {% if customer.phone %}<phone>📞 {{ customer.phone }}</phone>{% endif %}
+                </div>
+
+                <a href="{% url 'edit-address' %}" class="btn btn-sm btn-outline-primary mt-3">
+                    ✈ Edit / Change Address
+                </a>                <button id="use-location-btn" class="btn btn-sm btn-outline-info mt-3 ms-2">
+                    📈 Use Current Location
+                </button>
+                <div id="location-status" class="mt-2"></div>
+                <p class="mt-3 text-success">
+                    🚚 Estimated Delivery:
+                    <strong id="delivery-date"></strong>
+                </p>
+            </div>
+
+            <div class="card-box">
+                <h5>🧾 Order Summary</h5>
+                <p>Items: {{ totals.items }}</p>
+                <p>Subtotal: ₹{{ totals.subtotal }}</p>
+                <p>GST: ₹{{ totals.gst }}</p>
+                <p>Delivery: ₹{{ totals.delivery }}</p>
+                <hr>
+                <h5 class="text-success">
+                    Grand Total: ₹{{ totals.total }}
+                </h5>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md-7">
+
+            <div class="card-box">
+
+                <h5>💳 Select Payment Method</h5>
+
+                <!-- CARD -->
+                <div class="payment-option selected" onclick="selectOption(this)">
+                    <input type="radio" name="method" value="Card" checked>
+                    <i class="fa-solid fa-credit-card"></i>
+                    Credit / Debit Card
+                </div>
+
+                <!-- UPI -->
+                <div class="payment-option" onclick="selectOption(this)">
+                    <input type="radio" name="method" value="UPI">
+                    <i class="fa-solid fa-qrcode text-primary"></i>
+                    UPI
+                </div>
+
+                <!-- UPI SUB OPTIONS -->
+                <div class="sub-upi-options" id="upi-options">
+                    <label>
+                        <input type="radio" name="upi_provider" value="Paytm">
+                        <i class="fa-solid fa-wallet text-info"></i> Paytm
+                    </label>
+                    <label>
+                        <input type="radio" name="upi_provider" value="PhonePe">
+                        <i class="fa-brands fa-google-pay text-danger"></i> PhonePe
+                    </label>
+                    <label>
+                        <input type="radio" name="upi_provider" value="Google Pay">
+                        <i class="fa-brands fa-google text-success"></i> Google Pay
+                    </label>
+                </div>
+
+                <!-- EMI -->
+                <div class="payment-option" onclick="selectOption(this)">
+                    <input type="radio" name="method" value="EMI">
+                    <i class="fa-solid fa-calendar-days text-info"></i>
+                    EMI (Easy Installments)
+                </div>
+
+                <!-- EMI SUB OPTIONS -->
+                <div class="sub-emi-options" id="emi-options">
+                    <!-- SBI -->
+                    <div class="emi-bank-group">
+                        <span class="emi-bank-label">🏦 SBI Bank</span>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="SBI-3">
+                                <span>3 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">0% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="SBI-6">
+                                <span>6 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">5% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="SBI-12">
+                                <span>12 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">10% off</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- HDFC -->
+                    <div class="emi-bank-group">
+                        <span class="emi-bank-label">🏦 HDFC Bank</span>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="HDFC-3">
+                                <span>3 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">2% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="HDFC-6">
+                                <span>6 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">6% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="HDFC-12">
+                                <span>12 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">8% off</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- ICICI -->
+                    <div class="emi-bank-group">
+                        <span class="emi-bank-label">🏦 ICICI Bank</span>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="ICICI-6">
+                                <span>6 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">4% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="ICICI-12">
+                                <span>12 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">9% off</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- AXIS -->
+                    <div class="emi-bank-group">
+                        <span class="emi-bank-label">🏦 Axis Bank</span>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="Axis-6">
+                                <span>6 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">3% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="Axis-12">
+                                <span>12 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">7% off</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Kotak -->
+                    <div class="emi-bank-group">
+                        <span class="emi-bank-label">🏦 Kotak Bank</span>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="Kotak-6">
+                                <span>6 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">5% off</span>
+                            </label>
+                        </div>
+                        <div class="emi-tenor-option" onclick="event.stopPropagation(); this.querySelector('input').checked = true;">
+                            <label>
+                                <input type="radio" name="emi_bank" value="Kotak-12">
+                                <span>12 Months</span>
+                                <span class="emi-details">₹<span class="emi-amount">0</span>/mo</span>
+                                <span class="emi-discount">8% off</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AMAZON PAY -->
+                <div class="payment-option" onclick="selectOption(this)">
+                    <input type="radio" name="method" value="Amazon Pay">
+                    <i class="fa-brands fa-amazon text-warning"></i>
+                    Amazon Pay
+                </div>
+
+                <!-- COD -->
+                <div class="payment-option" onclick="selectOption(this)">
+                    <input type="radio" name="method" value="Cash on Delivery">
+                    <i class="fa-solid fa-hand-holding-dollar text-success"></i>
+                    Cash on Delivery
+                </div>
+
+                <button type="button"
+                        class="btn btn-success pay-btn mt-3"
+                        onclick="processPayment()">
+                    Proceed & Pay ₹{{ totals.total }}
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUCCESS PAGE -->
+    <div class="success-animation" id="success-page">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2 class="mt-3">Payment Successful!</h2>
+        <p>Your order has been placed successfully.</p>
+
+        <a href="{% url 'order' %}" class="btn btn-success mt-3">
+            📦 View Your Orders
+        </a>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary mt-2 ms-2">
+            🛍 Continue Shopping
+        </a>
+    </div>
+
+</div>
+
+<script>
+
+// Estimated Delivery Date (3 days later)
+let date = new Date();
+date.setDate(date.getDate() + 3);
+document.getElementById("delivery-date").innerText =
+    date.toDateString();
+
+// Select Payment Option
+function selectOption(element){
+    document.querySelectorAll('.payment-option')
+        .forEach(e => e.classList.remove('selected'));
+    element.classList.add('selected');
+    element.querySelector('input').checked = true;
+
+    let method = element.querySelector('input').value;
+    if(method === "UPI"){
+        document.getElementById("upi-options").style.display = "block";
+        document.getElementById("emi-options").style.display = "none";
+    } else if(method === "EMI"){
+        document.getElementById("emi-options").style.display = "block";
+        document.getElementById("upi-options").style.display = "none";
+        calculateEMI();
+    } else {
+        document.getElementById("upi-options").style.display = "none";
+        document.getElementById("emi-options").style.display = "none";
+    }
+}
+
+// Calculate EMI amounts and discounts
+function calculateEMI() {
+    const total = {{ totals.total }};
+    
+    // EMI discount mapping: bank-months -> discount%
+    const discountMap = {
+        'SBI-3': 0, 'SBI-6': 5, 'SBI-12': 10,
+        'HDFC-3': 2, 'HDFC-6': 6, 'HDFC-12': 8,
+        'ICICI-6': 4, 'ICICI-12': 9,
+        'Axis-6': 3, 'Axis-12': 7,
+        'Kotak-6': 5, 'Kotak-12': 8
+    };
+    
+    document.querySelectorAll('input[name="emi_bank"]').forEach(input => {
+        const emiKey = input.value;
+        const months = parseInt(emiKey.split('-')[1]);
+        const discountRate = discountMap[emiKey] || 0;
+        
+        // Apply discount and calculate EMI
+        const discountedAmount = total - (total * discountRate / 100);
+        const emiAmount = Math.round(discountedAmount / months);
+        
+        // Find and update display
+        const option = input.closest('.emi-tenor-option');
+        if(option) {
+            option.querySelector('.emi-amount').textContent = emiAmount;
+            option.querySelector('.emi-discount').textContent = discountRate + '% off';
+        }
+    });
+}
+
+// Simulated Payment Process
+function processPayment(){
+    const method = document.querySelector('input[name="method"]:checked');
+    if(!method) {
+        alert('Please select a payment method');
+        return;
+    }
+
+    const selectedMethod = method.value;
+    
+    // Offline methods (EMI, COD, Pay Later)
+    if(selectedMethod === 'EMI') {
+        const emiBank = document.querySelector('input[name="emi_bank"]:checked');
+        if(!emiBank) {
+            alert('Please select a bank and tenure for EMI');
+            return;
+        }
+        submitOfflineOrder(selectedMethod, emiBank.value);
+    }
+    else if(selectedMethod === 'Cash on Delivery' || selectedMethod === 'Pay Later') {
+        submitOfflineOrder(selectedMethod);
+    }
+    else if(selectedMethod === 'UPI' || selectedMethod === 'Card' || selectedMethod === 'Amazon Pay') {
+        // Online methods - Trigger Razorpay
+        createRazorpayOrder();
+    }
+    else {
+        submitOfflineOrder(selectedMethod);
+    }
+}
+
+function createRazorpayOrder(){
+    fetch('/create-razorpay-order/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        // If dummy mode, process payment directly
+        if(data.dummy_mode) {
+            verifyDummyPayment(data.razorpay_order_id);
+            return;
+        }
+        
+        // Open Razorpay checkout
+        var options = {
+            key: data.razorpay_key,
+            amount: data.amount,
+            currency: data.currency,
+            name: 'Ecomm Store',
+            order_id: data.razorpay_order_id,
+            handler: function(response){
+                verifyPayment(response);
+            },
+            theme: {color: '#28a745'}
+        };
+        
+        var rzp = new Razorpay(options);
+        rzp.open();
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Payment initiation failed');
+    });
+}
+
+function verifyPayment(response){
+    fetch('/verify-payment/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+            'razorpay_order_id': response.razorpay_order_id,
+            'razorpay_payment_id': response.razorpay_payment_id,
+            'razorpay_signature': response.razorpay_signature
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById("checkout-section").style.display = "none";
+            document.getElementById("success-page").style.display = "block";
+        } else {
+            alert('Payment verification failed');
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Payment verification failed');
+    });
+}
+
+function verifyDummyPayment(orderId){
+    fetch('/verify-payment/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+            'razorpay_order_id': orderId,
+            'razorpay_payment_id': 'dummy_payment_' + Date.now(),
+            'razorpay_signature': 'dummy_signature',
+            'dummy': '1'
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById("checkout-section").style.display = "none";
+            document.getElementById("success-page").style.display = "block";
+        } else {
+            alert('Payment verification failed');
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Payment verification failed');
+    });
+}
+
+function submitOfflineOrder(method, emiBank = null) {
+    const formData = new FormData();
+    formData.append('method', method);
+    if(emiBank) {
+        formData.append('emi_bank', emiBank);
+    }
+
+    fetch('/place-offline-order/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById("checkout-section").style.display = "none";
+            document.getElementById("success-page").style.display = "block";
+        } else {
+            alert('Error: ' + (data.error || 'Unable to place order'));
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Error placing order');
+    });
+}
+
+// Use Current Location
+var locationData = {};
+document.getElementById('use-location-btn').addEventListener('click', function(){
+    var status = document.getElementById('location-status');
+    status.innerHTML = '<small class="text-info">📍 Getting your location...</small>';
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                var lat = position.coords.latitude;
+                var lng = position.coords.longitude;
+                var accuracy = Math.round(position.coords.accuracy);
+                locationData = {lat: lat, lng: lng, accuracy: accuracy};
+                
+                status.innerHTML = '<small class="text-success">✓ Location captured: ' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '</small>';
+                
+                // Optional: reverse geocode to get address (using free API)
+                fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng)
+                    .then(res => res.json())
+                    .then(data => {
+                        var address = data.address && data.address.road ? 
+                            data.address.road + ', ' + (data.address.city || data.address.town || '') + ', ' + (data.address.postcode || '') 
+                            : (lat.toFixed(4) + ', ' + lng.toFixed(4));
+                        document.querySelector('.address-box').innerHTML = 
+                            '<strong>{{ customer.first_name }} {{ customer.last_name }}</strong><br>' +
+                            address + '<br>' +
+                            '📍 <small>Accuracy: ' + accuracy + 'm</small>';
+                        status.innerHTML = '<small class="text-success">✓ Address updated from location</small>';
+                    })
+                    .catch(err => {
+                        console.log('Geocoding not available');
+                        document.querySelector('.address-box').innerHTML = 
+                            '<strong>{{ customer.first_name }} {{ customer.last_name }}</strong><br>' +
+                            'Location: ' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '<br>' +
+                            '📍 <small>Accuracy: ' + accuracy + 'm</small>';
+                    });
+            },
+            function(error) {
+                var errMsg = 'Unable to get location';
+                if (error.code === error.PERMISSION_DENIED) errMsg = 'Location permission denied';
+                status.innerHTML = '<small class="text-danger">✗ ' + errMsg + '</small>';
+            }
+        );
+    } else {
+        status.innerHTML = '<small class="text-danger">✗ Geolocation not supported</small>';
+    }
+});
+
+</script>
+
+<!-- Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+{% endblock %}

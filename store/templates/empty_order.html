@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %} Empty Order{% endblock title %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row">
+        <h3> You have no orders </h3>
+        <div class="text-center">
+            <img src="{% static 'images/empty_order.png' %}" class="img-fluid img-thumbnail w-25">
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock title %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-4 font-weight-bold mb-3">Contact Us</h1>
+                <p class="lead text-muted">We'd love to hear from you. Get in touch with us today!</p>
+            </div>
+
+            <!-- Contact Information Cards -->
+            <div class="row mb-5">
+                <!-- Phone Contact -->
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body p-4">
+                            <i class="fas fa-phone text-success fa-3x mb-3"></i>
+                            <h5 class="card-title font-weight-bold">Phone</h5>
+                            <p class="card-text text-muted">
+                                Call us during business hours
+                            </p>
+                            <p class="font-weight-bold">
+                                <a href="tel:+919876543210" class="text-success">+91-9876-543-210</a>
+                            </p>
+                            <small class="text-muted">Mon-Fri: 9am - 6pm IST</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Contact -->
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body p-4">
+                            <i class="fas fa-envelope text-info fa-3x mb-3"></i>
+                            <h5 class="card-title font-weight-bold">Email</h5>
+                            <p class="card-text text-muted">
+                                Drop us an email anytime
+                            </p>
+                            <p class="font-weight-bold">
+                                <a href="mailto:support@ecomm.com" class="text-info">support@ecomm.com</a>
+                            </p>
+                            <small class="text-muted">Response: 24 hours</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body p-4">
+                            <i class="fas fa-map-marker-alt text-danger fa-3x mb-3"></i>
+                            <h5 class="card-title font-weight-bold">Address</h5>
+                            <p class="card-text text-muted">
+                                Visit us at our office
+                            </p>
+                            <p class="font-weight-bold small">
+                                123 Commerce Street<br>
+                                Tech City, India<br>
+                                560001
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hours -->
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body p-4">
+                            <i class="fas fa-clock text-warning fa-3x mb-3"></i>
+                            <h5 class="card-title font-weight-bold">Hours</h5>
+                            <p class="card-text text-muted">
+                                We're available
+                            </p>
+                            <p class="small">
+                                <strong>Mon-Fri:</strong> 9am - 6pm<br>
+                                <strong>Sat:</strong> 10am - 4pm<br>
+                                <strong>Sun:</strong> Closed
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form & Map Row -->
+            <div class="row mb-5">
+                <!-- Contact Form -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-envelope"></i> Send us a Message
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form method="POST" action="#" id="contactForm">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="contact_name">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="contact_name" name="name" placeholder="Enter your name" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact_email">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="contact_email" name="email" placeholder="Enter your email" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact_phone">Phone Number</label>
+                                    <input type="tel" class="form-control" id="contact_phone" name="phone" placeholder="Enter your phone number" pattern="[0-9]{10}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact_subject">Subject <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="contact_subject" name="subject" required>
+                                        <option value="">Select a subject</option>
+                                        <option value="general">General Inquiry</option>
+                                        <option value="support">Customer Support</option>
+                                        <option value="complaint">Complaint</option>
+                                        <option value="feedback">Feedback</option>
+                                        <option value="bulk">Bulk Order</option>
+                                        <option value="partnership">Partnership Opportunity</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact_message">Message <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="contact_message" name="message" rows="4" placeholder="Enter your message" required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-success btn-block">
+                                    <i class="fas fa-paper-plane"></i> Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle"></i> Quick Information
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <h6 class="font-weight-bold mb-3">Department Contacts:</h6>
+                            <ul class="list-unstyled mb-4">
+                                <li class="mb-2">
+                                    <strong>Sales Inquiry:</strong>
+                                    <a href="mailto:sales@ecomm.com" class="text-info">sales@ecomm.com</a>
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Customer Support:</strong>
+                                    <a href="mailto:support@ecomm.com" class="text-info">support@ecomm.com</a>
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Technical Issues:</strong>
+                                    <a href="mailto:tech@ecomm.com" class="text-info">tech@ecomm.com</a>
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Partnerships:</strong>
+                                    <a href="mailto:partners@ecomm.com" class="text-info">partners@ecomm.com</a>
+                                </li>
+                            </ul>
+
+                            <hr>
+
+                            <h6 class="font-weight-bold mb-3">Follow Us:</h6>
+                            <div class="mb-4">
+                                <a href="#" class="btn btn-sm btn-outline-primary mr-2">
+                                    <i class="fab fa-facebook-f"></i> Facebook
+                                </a>
+                                <a href="#" class="btn btn-sm btn-outline-info mr-2">
+                                    <i class="fab fa-twitter"></i> Twitter
+                                </a>
+                                <a href="#" class="btn btn-sm btn-outline-danger mr-2">
+                                    <i class="fab fa-instagram"></i> Instagram
+                                </a>
+                                <a href="#" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fab fa-linkedin-in"></i> LinkedIn
+                                </a>
+                            </div>
+
+                            <hr>
+
+                            <h6 class="font-weight-bold mb-3">FAQs:</h6>
+                            <ul class="list-unstyled">
+                                <li>
+                                    <a href="#" class="text-info">How do I track my order?</a>
+                                </li>
+                                <li>
+                                    <a href="#" class="text-info">What is your return policy?</a>
+                                </li>
+                                <li>
+                                    <a href="#" class="text-info">How can I update my address?</a>
+                                </li>
+                                <li>
+                                    <a href="#" class="text-info">Is shopping secure?</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-question-circle"></i> Frequently Asked Questions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="card border-0">
+                            <div class="card-header border-bottom" id="faqHeading1">
+                                <h6 class="mb-0">
+                                    <button class="btn btn-link text-left w-100" type="button" data-toggle="collapse" data-target="#faqCollapse1">
+                                        How quickly will I receive my order?
+                                    </button>
+                                </h6>
+                            </div>
+                            <div id="faqCollapse1" class="collapse show" data-parent="#faqAccordion">
+                                <div class="card-body text-muted">
+                                    Most orders are delivered within 3-5 business days. Express delivery options are available for urgent orders.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0">
+                            <div class="card-header border-bottom" id="faqHeading2">
+                                <h6 class="mb-0">
+                                    <button class="btn btn-link text-left w-100 collapsed" type="button" data-toggle="collapse" data-target="#faqCollapse2">
+                                        Can I return a product?
+                                    </button>
+                                </h6>
+                            </div>
+                            <div id="faqCollapse2" class="collapse" data-parent="#faqAccordion">
+                                <div class="card-body text-muted">
+                                    Yes! We offer a 14-day return policy on all products. Just initiate a return through your account.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0">
+                            <div class="card-header border-bottom" id="faqHeading3">
+                                <h6 class="mb-0">
+                                    <button class="btn btn-link text-left w-100 collapsed" type="button" data-toggle="collapse" data-target="#faqCollapse3">
+                                        Is my payment information secure?
+                                    </button>
+                                </h6>
+                            </div>
+                            <div id="faqCollapse3" class="collapse" data-parent="#faqAccordion">
+                                <div class="card-body text-muted">
+                                    Absolutely! We use SSL encryption and secure gateways to protect your payment information. Your data is never shared with third parties.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Message Modal -->
+{% if success_message %}
+<script>
+    alert('{{ success_message }}');
+</script>
+{% endif %}
+
+{% endblock content %}

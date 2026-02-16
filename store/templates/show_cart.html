@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Cart{% endblock title %}
+{% block content %}
+
+<style>
+  body { background: #f4f6f9; }
+
+  .cart-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 25px;
+  }
+
+  .cart-img {
+    height: 70px;
+    width: 70px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f8f9fa;
+    padding: 6px;
+  }
+
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+  }
+</style>
+
+<div class="container my-5">
+
+  <h3 class="mb-4">
+    <i class="fa fa-shopping-cart text-success"></i> My Cart
+  </h3>
+
+  <div class="row">
+
+    <!-- ================= CART ITEMS ================= -->
+    <div class="col-lg-8 mb-4">
+      <div class="cart-card shadow-sm">
+
+        <table class="table align-middle">
+          <thead class="border-bottom">
+            <tr class="text-muted">
+              <th>#</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for item in cart %}
+            <tr id="row-{{ item.product.id }}">
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" class="cart-img">
+                {% else %}
+                  <div class="bg-light d-flex align-items-center justify-content-center" style="height: 80px; width: 80px;">
+                    <span class="text-muted" style="font-size: 10px;">No Image</span>
+                  </div>
+                {% endif %}
+                <strong class="ml-2">{{ item.product.name }}</strong>
+              </td>
+
+              <td>
+                <div class="d-flex align-items-center">
+                  <button pid="{{ item.product.id }}"
+                          class="minus-cart btn btn-outline-secondary qty-btn">−</button>
+
+                  <span id="qty-{{ item.product.id }}" class="mx-2 font-weight-bold">
+                    {{ item.quantity }}
+                  </span>
+
+                  <button pid="{{ item.product.id }}"
+                          class="plus-cart btn btn-outline-secondary qty-btn">+</button>
+                </div>
+              </td>
+
+              <td>₹ {{ item.product.price }}</td>
+
+              <td id="subtotal-{{ item.product.id }}">
+                ₹ {{ item.subtotal }}
+              </td>
+
+              <td>
+                <button pid="{{ item.product.id }}"
+                        class="remove-cart btn btn-sm btn-outline-danger">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">
+                Your cart is empty
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+
+    <!-- ================= ORDER SUMMARY ================= -->
+    <div class="col-lg-4">
+      <div class="cart-card shadow-sm">
+
+        <h5 class="mb-3">Order Summary</h5>
+
+        <p class="d-flex justify-content-between">
+          <span>Total Items</span>
+          <strong id="total-items">{{ total_items }}</strong>
+        </p>
+
+        <p class="d-flex justify-content-between">
+          <span>Subtotal</span>
+          <strong id="total-amount">₹ {{ total_amount }}</strong>
+        </p>
+
+        <p class="d-flex justify-content-between">
+          <span>GST (charged only on electronics; calculated per product)</span>
+          <strong id="gst-amount">₹ {{ gst_amount }}</strong>
+        </p>
+
+        <p class="d-flex justify-content-between">
+          <span>Delivery</span>
+          <strong>₹ {{ delivery_charge }}</strong>
+        </p>
+
+        <hr>
+
+        <p class="d-flex justify-content-between">
+          <strong>Grand Total</strong>
+          <strong class="text-success" id="final-amount">
+            ₹ {{ final_amount }}
+          </strong>
+        </p>
+
+        <!-- list of accepted payment methods -->
+        <p class="mt-2 small text-muted">
+          We accept: UPI, PhonePe, Paytm, Cash‑on‑Delivery, Pay Later,
+          Amazon Pay, LazyPay, and more.
+        </p>
+
+        <div id="payment-error-msg" class="alert alert-danger d-none" role="alert"></div>
+        {% if db_error %}
+        <div class="alert alert-warning" role="alert">
+          {{ db_error }}
+        </div>
+        {% endif %}
+        <a href="{% url 'payment-options' %}" id="pay-btn" class="btn btn-success btn-block">
+          Pay & Place Order
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= JS ================= -->
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- CART ACTIONS -->
+<script>
+function updateUI(data) {
+  $('#qty-' + data.id).text(data.quantity);
+  $('#subtotal-' + data.id).text('₹ ' + data.subtotal);
+  $('#total-amount').text('₹ ' + data.total_amount);
+  $('#gst-amount').text('₹ ' + data.gst);
+  $('#final-amount').text('₹ ' + data.final_amount);
+  $('#total-items').text(data.total_items);
+}
+
+$('.plus-cart').click(function () {
+  let id = $(this).attr('pid');
+  $.get('/plus_cart', { prod_id: id }, function () {
+    location.reload();
+  });
+});
+
+$('.minus-cart').click(function () {
+  let id = $(this).attr('pid');
+  $.get('/minus_cart', { prod_id: id }, function (data) {
+    updateUI(data);
+  });
+});
+
+$('.remove-cart').click(function () {
+  let id = $(this).attr('pid');
+  $.get('/remove_cart', { prod_id: id }, function () {
+    $('#row-' + id).fadeOut();
+    location.reload();
+  });
+});
+</script>
+
+
+
+{% endblock %}

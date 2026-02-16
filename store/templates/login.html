@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #004d40, #1de9b6);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(18px);
+            border-radius: 24px;
+            width: 380px;
+            padding: 42px 30px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        /* Profile Icon */
+        .profile {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            color: #ffffff;
+        }
+
+        h2 {
+            color: #ffffff;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        /* Label */
+        .field-label {
+            display: block;
+            text-align: left;
+            color: #ffffff;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        /* Input group */
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .input-group i {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background: #ffffff;
+        }
+
+        .input-group input:focus {
+            outline: 2px solid #1de9b6;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: #1de9b6;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            background: #14cba8;
+        }
+
+        .messages {
+            margin-bottom: 12px;
+        }
+
+        .messages p {
+            color: #ffeb3b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            margin: 20px 0 14px;
+            font-size: 13px;
+            color: #ffffff;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-buttons a {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .facebook {
+            background: #1877f2;
+        }
+
+        .google {
+            background: #db4437;
+        }
+
+        .home {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .home a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .home a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <!-- Profile -->
+    <div class="profile">
+        <i class="fa fa-user"></i>
+    </div>
+
+    <h2>Customer Login</h2>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Login Form -->
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Email -->
+        <label class="field-label">Email</label>
+        <div class="input-group">
+            <i class="fa fa-envelope"></i>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <!-- Password -->
+        <label class="field-label">Password</label>
+        <div class="input-group">
+            <i class="fa fa-lock"></i>
+            <input type="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <!-- Links -->
+    <div class="links">
+        <a href="{% url 'forgot-password' %}">
+            <i class="fa fa-key"></i> Forgot Password?
+        </a>
+        <a href="{% url 'signup' %}">
+            Create Account
+        </a>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider">OR</div>
+
+    <!-- Social Login -->
+    <div class="social-buttons">
+        <a href="{% url 'auth-facebook' %}" class="facebook">
+            <i class="fab fa-facebook-f"></i> Facebook
+        </a>
+        <a href="{% url 'auth-google' %}" class="google">
+            <i class="fab fa-google"></i> Google
+        </a>
+    </div>
+
+    <!-- Back -->
+    <div class="home">
+        <a href="{% url 'landing' %}">
+            <i class="fa fa-arrow-left"></i> Back to Landing Page
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

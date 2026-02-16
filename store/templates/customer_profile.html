@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid mt-4">
+  <div class="row">
+
+    <!-- SIDEBAR -->
+    <div class="col-md-3 mb-3">
+      <div class="list-group shadow-sm">
+
+        <div class="list-group-item active text-center">
+          <i class="fa fa-user-circle fa-2x"></i><br>
+          <strong>{{ customer.first_name }}</strong>
+        </div>
+
+        <a href="{% url 'home' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-home"></i> Home
+        </a>
+
+        <a href="{% url 'customer-profile' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-id-card"></i> View Profile
+        </a>
+
+        <a href="{% url 'edit-customer-profile' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-edit"></i> Edit Profile
+        </a>
+
+        <a href="{% url 'order' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-shopping-bag"></i> My Orders
+        </a>
+
+        <a href="{% url 'change-username' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-user-edit"></i> Change Username
+        </a>
+
+        <a href="{% url 'change-password' %}" class="list-group-item list-group-item-action">
+          <i class="fa fa-key"></i> Change Password
+        </a>
+
+        <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">
+          <i class="fa fa-sign-out-alt"></i> Logout
+        </a>
+
+      </div>
+    </div>
+
+    <!-- PROFILE DETAILS -->
+    <div class="col-md-9">
+      <div class="card shadow p-4">
+
+        <h4 class="text-center text-success mb-4">
+          <i class="fa fa-user"></i> Customer Profile
+        </h4>
+
+        <div class="row align-items-center">
+
+          <!-- PROFILE ICON -->
+          <div class="col-md-4 text-center mb-3">
+            <i class="fa fa-user-circle fa-8x text-primary"></i>
+            <h5 class="mt-3">{{ customer.first_name }} {{ customer.last_name }}</h5>
+          </div>
+
+          <!-- DETAILS TABLE -->
+          <div class="col-md-8">
+            <table class="table table-borderless">
+              <tr>
+                <th width="40%">First Name</th>
+                <td>{{ customer.first_name }}</td>
+              </tr>
+              <tr>
+                <th>Last Name</th>
+                <td>{{ customer.last_name }}</td>
+              </tr>
+              <tr>
+                <th>Email</th>
+                <td>{{ customer.email }}</td>
+              </tr>
+              <tr>
+                <th>Mobile</th>
+                <td>{{ customer.phone|default:"Not added" }}</td>
+              </tr>
+              <tr>
+                <th>Address</th>
+                <td>{{ customer.address|default:"Not added" }}</td>
+              </tr>
+            </table>
+
+            <a href="{% url 'edit-customer-profile' %}" class="btn btn-success">
+              <i class="fa fa-edit"></i> Edit Profile
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ORDERS SECTION -->
+      <div class="card shadow mt-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fa fa-history"></i> Recent Orders</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Sno.</th>
+                  <th scope="col">Image</th>
+                  <th scope="col">Product Name</th>
+                  <th scope="col">Qty</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Payment</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in order %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td>
+                    {% if order.image %}
+                    <img src="{{ order.image.url }}" class="img-thumbnail" style="height: 60px; width: 60px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 60px; width: 60px;">
+                      <span class="text-muted" style="font-size: 9px;">No Img</span>
+                    </div>
+                    {% endif %}
+                  </td>
+                  <td class="fw-bold">{{ order.product_name }}</td>
+                  <td>{{ order.quantity }}</td>
+                  <td class="text-success">₹{{ order.price }}</td>
+                  <td><small>{{ order.order_date|date:"d M, Y" }}</small></td>
+                  <td>
+                    {% if order.payment_method %}
+                      <span class="badge bg-primary">{{ order.payment_method }}</span>
+                      {% if order.emi_details %}
+                        <br><small class="text-muted">{{ order.emi_details }}</small>
+                      {% endif %}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if order.status == "Delivered" %}
+                      <span class="badge bg-success">✓ Delivered</span>
+                    {% elif order.status == "Pending" %}
+                      <span class="badge bg-warning text-dark">📦 Packed</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ order.status }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center py-4">
+                    <i class="fa fa-inbox fa-2x text-muted mb-2"></i><br>
+                    <span class="text-muted">No orders yet. <a href="{% url 'home' %}">Start shopping!</a></span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          
+          {% if order %}
+          <div class="text-center mt-3">
+            <a href="{% url 'order' %}" class="btn btn-outline-info btn-sm">
+              <i class="fa fa-arrow-right"></i> View All Orders
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+{% endblock %}

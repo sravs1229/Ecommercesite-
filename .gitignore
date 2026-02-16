@@ -1,0 +1,24 @@
+# ignore virtual environment folders
+env/
+venv/
+.venv/
+
+# python caches
+__pycache__/
+*.py[cod]
+
+# database file
+db.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+
+# env vars
+.env
+
+# node modules if any
+node_modules/

@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Product Details{% endblock title %}
+{% block content %}
+
+<style>
+  .product-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 30px;
+  }
+
+  .product-img {
+    max-height: 300px;
+    object-fit: contain;
+  }
+
+  .price-old {
+    text-decoration: line-through;
+    color: #888;
+    font-size: 14px;
+  }
+
+  .price-new {
+    color: #d9534f;
+    font-weight: 600;
+    font-size: 20px;
+  }
+
+  .stock {
+    background: #28a745;
+    color: white;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  /* STAR RATING */
+  .star-rating input {
+    display: none;
+  }
+  .star-rating label {
+    font-size: 22px;
+    color: #ccc;
+    cursor: pointer;
+  }
+  .star-rating input:checked ~ label,
+  .star-rating label:hover,
+  .star-rating label:hover ~ label {
+    color: #f0ad4e;
+  }
+</style>
+
+<div class="container my-5">
+
+  <!-- PRODUCT DETAILS -->
+  <div class="card shadow product-card mb-5">
+    <div class="row align-items-center">
+
+      <!-- IMAGE -->
+      <div class="col-md-5 text-center">
+        {% if product.image %}
+        <img src="{{ product.image.url }}"
+             class="img-fluid product-img"
+             alt="{{ product.name }}">
+        {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px; width: 100%;">
+          <span class="text-muted">No Image Available</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- DETAILS -->
+      <div class="col-md-7">
+        <h3 class="text-danger">{{ product.name }}</h3>
+
+        <p class="text-warning mb-1">
+          ⭐ {{ avg_rating }} / 5
+        </p>
+
+        <hr>
+
+        <p class="price-old">
+          Original Price : ₹ {{ product.original_price }}
+        </p>
+        <p class="price-new">
+          Selling Price : ₹ {{ product.price }}
+       </p>
+
+
+        
+
+        <p>{{ product.description }}</p>
+
+        {% if product.stock == 0 %}
+          <span class="badge badge-danger">Out of Stock</span>
+
+        {% elif product.stock <= 6 %}
+          <span class="badge badge-warning">
+            Only {{ product.stock }} left
+          </span>
+
+       {% else %}
+          <span class="badge badge-success">In Stock</span>
+       {% endif %}
+
+
+        <div class="mt-4">
+
+          {% if request.session.email %}
+            {% if item_already_in_cart %}
+              <a href="/show_cart" class="btn btn-warning">
+                <i class="fa fa-shopping-cart"></i> Go to Cart
+              </a>
+            {% else %}
+              <form action="/add_to_cart" method="get" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="prod_id" value="{{ product.id }}">
+                <button class="btn btn-info">
+                  <i class="fa fa-shopping-cart"></i> Add to Cart
+                </button>
+              </form>
+            {% endif %}
+
+            <a href="{% url 'add-to-wishlist' %}?prod_id={{ product.id }}"
+               class="btn btn-success ml-2">
+              <i class="fa fa-heart"></i> Wishlist
+            </a>
+
+          {% else %}
+            <a href="/login" class="btn btn-success">
+              Login to Add
+            </a>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS SECTION -->
+  <div class="card shadow p-4">
+    <h5 class="mb-3">⭐ Customer Reviews</h5>
+
+    {% for review in reviews %}
+      <p>
+        <strong>{{ review.email }}</strong>
+        – {{ review.rating }} ⭐
+      </p>
+      <p>{{ review.comment }}</p>
+      <hr>
+    {% empty %}
+      <p class="text-muted">No reviews yet.</p>
+    {% endfor %}
+
+    {% if request.session.email %}
+      <h6 class="mt-4">Write Your Review</h6>
+
+      <form method="post" action="{% url 'add-review' %}">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+        <!-- STAR RATING -->
+        <div class="star-rating mb-2">
+          <input type="radio" id="5" name="rating" value="5"><label for="5">★</label>
+          <input type="radio" id="4" name="rating" value="4"><label for="4">★</label>
+          <input type="radio" id="3" name="rating" value="3"><label for="3">★</label>
+          <input type="radio" id="2" name="rating" value="2"><label for="2">★</label>
+          <input type="radio" id="1" name="rating" value="1" required><label for="1">★</label>
+        </div>
+
+        <textarea name="comment"
+                  class="form-control mb-2"
+                  rows="3"
+                  placeholder="Write your review..."
+                  required></textarea>
+
+        <button class="btn btn-primary btn-sm">
+          Submit Review
+        </button>
+      </form>
+    {% else %}
+      <p class="text-muted mt-3">
+        <a href="/login">Login</a> to write a review.
+      </p>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

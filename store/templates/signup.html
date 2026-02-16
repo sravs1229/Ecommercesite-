@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Customer Signup{% endblock title %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-center" style="min-height:80vh;">
+    <div class="card shadow" style="max-width:700px; width:100%;">
+        <div class="card-body">
+            <h3 class="card-title text-center mb-4">Customer Signup</h3>
+
+            {% if error %}
+                <div class="alert alert-danger role="alert">{{ error }}</div>
+            {% endif %}
+
+            <!-- Password Requirements Info -->
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <strong>Password Requirements:</strong>
+                <ul class="mb-0 mt-2" style="font-size: 13px;">
+                    <li>✓ Minimum 6 characters</li>
+                </ul>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+            </div>
+
+            <form action="/signup/" method="POST" id="signupForm">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="first_name">First Name</label>
+                        <input type="text" name="first_name" id="first_name" class="form-control" placeholder="Enter your first name" required value="{% if values.first_name %}{{values.first_name}}{% endif %}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" name="last_name" id="last_name" class="form-control" placeholder="Enter your last name" required value="{% if values.last_name %}{{values.last_name}}{% endif %}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="Enter your email" required value="{% if values.email %}{{values.email}}{% endif %}">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="tel" name="mobile" id="mobile" class="form-control" placeholder="Enter mobile number" pattern="[0-9]{10}" required value="{% if values.mobile %}{{values.mobile}}{% endif %}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" class="form-control" placeholder="Enter password (min 6 chars)" minlength="6" required>
+                        <small class="form-text text-muted">Minimum 6 characters</small>
+                    </div>
+                </div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Sign Up</button>
+                </div>
+
+                <div class="text-center my-3 text-muted">or sign up with</div>
+                <div class="d-flex justify-content-center mb-3">
+                    <a href="/auth/facebook" class="btn btn-outline-primary mr-2" id="fbBtn"><i class="fab fa-facebook-f mr-2"></i>Facebook</a>
+                    <a href="/auth/google" class="btn btn-outline-danger" id="googleBtn"><i class="fab fa-google mr-2"></i>Google</a>
+                </div>
+
+                <div class="text-center mt-2">
+                    <p class="mb-0">Already have an account? <a href="/login">Login here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Open social auth in a centered popup window
+    function openPopup(url, title, w, h){
+        const left = (screen.width/2)-(w/2);
+        const top = (screen.height/2)-(h/2);
+        window.open(url, title, `toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=${w},height=${h},top=${top},left=${left}`);
+    }
+    document.getElementById('fbBtn').addEventListener('click', function(e){ e.preventDefault(); openPopup(this.href, 'Facebook Login', 600, 700); });
+    document.getElementById('googleBtn').addEventListener('click', function(e){ e.preventDefault(); openPopup(this.href, 'Google Login', 600, 700); });
+</script>
+
+{% endblock %}
